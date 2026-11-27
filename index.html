@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ontime · 서버 상태 & 서버 시간</title>
+  <meta name="description" content="웹사이트 서버가 살아있는지 확인하고, 사이트의 서버 시간을 밀리초 단위로 보여줍니다.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">◷</span> ontime</div>
+    <nav class="tabs" role="tablist" aria-label="기능 선택">
+      <button role="tab" id="tab-status" data-tab="status" aria-controls="panel-status" aria-selected="true">서버 상태</button>
+      <button role="tab" id="tab-time" data-tab="time" aria-controls="panel-time" aria-selected="false">서버 시간</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="proxy-banner" class="banner" hidden>
+      <strong>프록시가 아직 설정되지 않았어요.</strong>
+      서버 상태는 브라우저 <em>직접 모드</em>로 간단히만 확인되고, 서버 시간 기능은 쓸 수 없어요.
+      <code>js/config.js</code>의 <code>PROXY_URL</code>에 Cloudflare Worker 주소를 넣어 주세요 (README 참고).
+    </div>
+
+    <!-- 1. 서버 상태 확인 -->
+    <section id="panel-status" role="tabpanel" aria-labelledby="tab-status">
+      <form id="status-form" class="url-form" autocomplete="off">
+        <input id="status-url" type="text" inputmode="url" placeholder="확인할 사이트 주소 (예: naver.com)" aria-label="확인할 사이트 주소">
+        <button type="submit">추가</button>
+      </form>
+
+      <div class="toolbar">
+        <button id="check-all" type="button" class="ghost">전체 다시 확인</button>
+        <label class="select-label">자동 확인
+          <select id="auto-interval">
+            <option value="0">끔</option>
+            <option value="10">10초마다</option>
+            <option value="30">30초마다</option>
+            <option value="60">1분마다</option>
+            <option value="300">5분마다</option>
+          </select>
+        </label>
+        <span id="status-mode" class="muted"></span>
+      </div>
+
+      <ul id="site-list" class="site-list" aria-live="polite"></ul>
+      <p id="site-empty" class="muted empty" hidden>확인할 사이트를 위에서 추가해 주세요.</p>
+    </section>
+
+    <!-- 2. 서버 시간 -->
+    <section id="panel-time" role="tabpanel" aria-labelledby="tab-time" hidden>
+      <form id="time-form" class="url-form" autocomplete="off">
+        <input id="time-url" type="text" inputmode="url" placeholder="서버 시간을 볼 사이트 (예: ticket.interpark.com)" aria-label="서버 시간을 볼 사이트 주소">
+        <button type="submit" id="time-submit">서버 시간 보기</button>
+      </form>
+      <div id="time-recent" class="chips"></div>
+
+      <div class="clock-card">
+        <div id="clock-site" class="clock-site">사이트를 입력하면 서버 시간을 맞춰 드려요</div>
+        <div id="clock-date" class="clock-date">&nbsp;</div>
+        <div id="clock" class="clock" aria-live="off">--:--:--</div>
+        <div id="clock-offset" class="clock-offset">&nbsp;</div>
+        <div id="sync-progress" class="progress" hidden><div class="bar"></div></div>
+        <div class="clock-tools">
+          <label class="check"><input type="checkbox" id="show-ms" checked> 밀리초 표시</label>
+          <button id="resync" type="button" class="ghost" disabled>다시 맞추기</button>
+        </div>
+      </div>
+
+      <p class="local-clock">내 PC 시간 <span id="local-clock">--:--:--</span></p>
+      <p class="muted note">
+        서버가 응답에 담아 보내는 시간(Date 헤더)을 여러 번 받아서 1초 미만까지 보정합니다.
+        오차는 네트워크 왕복 시간에 따라 달라지며, 표시된 ± 값이 그 범위예요.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <span>서버 상태는 HTTP 응답으로 확인합니다 (브라우저에서는 ICMP ping을 보낼 수 없어요).</span>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
