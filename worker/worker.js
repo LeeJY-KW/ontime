@@ -8,22 +8,27 @@
 
 // 내 GitHub Pages 주소만 허용하려면 여기에 적으세요. 비워 두면 어디서나 사용 가능.
 // 예: ["https://내아이디.github.io"]
-const ALLOWED_ORIGINS = [];
+const ALLOWED_ORIGINS = ["https://leejy-kw.github.io"];
 
 const TIMEOUT_MS = 10000;
 
+// 대소문자·끝의 / 차이로 막히지 않도록 정리 (브라우저는 항상 소문자로 보냄)
+const ALLOWED = ALLOWED_ORIGINS.map((o) => o.trim().toLowerCase().replace(/\/+$/, ""));
+
 export default {
   async fetch(request) {
-    const origin = request.headers.get("Origin") || "";
+    const origin = (request.headers.get("Origin") || "").toLowerCase();
     const cors = {
-      "Access-Control-Allow-Origin": ALLOWED_ORIGINS.length ? origin : "*",
+      "Access-Control-Allow-Origin": ALLOWED.length ? origin || "*" : "*",
       "Access-Control-Allow-Methods": "GET, OPTIONS",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin",
     };
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (ALLOWED_ORIGINS.length && !ALLOWED_ORIGINS.includes(origin)) {
+    // 다른 웹사이트가 내 Worker를 가져다 쓰는 것만 막음.
+    // 주소창에 직접 입력한 요청(Origin 없음)은 테스트용으로 허용.
+    if (ALLOWED.length && origin && !ALLOWED.includes(origin)) {
       return json({ ok: false, error: "허용되지 않은 사이트에서 온 요청이에요" }, 403, cors);
     }
 
